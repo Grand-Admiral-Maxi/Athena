@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Vokabeltrainer</title>
+<style>
+:root{--bg:#f4f2fb;--card:#fff;--ink:#1d1b2e;--mut:#6b6882;--line:#e4e0f2;--ac:#6246ea;--soft:#ece8fd;--on:#fff;--good:#0e8f6f;--bad:#d63c42;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14121f;--card:#1e1b2e;--ink:#eeecf8;--mut:#a19db8;--line:#322e4a;--ac:#a290ff;--soft:#2b2548;--on:#14121f;--good:#3ecfa8;--bad:#ff7b80;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:42rem;margin:0 auto;padding:calc(1.25rem + env(safe-area-inset-top)) 1rem calc(6rem + env(safe-area-inset-bottom))}
+h1{font-size:1.75rem;letter-spacing:-.02em;line-height:1.15;margin:.25rem 0 1rem}
+h2{font-size:1.05rem;margin:1.75rem 0 .6rem}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem .75rem;width:100%;min-width:0}
+.btn{background:var(--ac);color:var(--on);border-radius:12px;padding:.65rem 1.1rem;font-weight:600}
+.btn.big{padding:.9rem 1.4rem;font-size:1.05rem;width:100%}
+.btn.light{background:var(--on);color:var(--ac)}
+.btn.danger{background:var(--bad);color:#fff}
+.ghost{color:var(--mut);padding:.45rem .7rem;border-radius:10px}
+.ghost:hover{background:var(--soft);color:var(--ink)}
+.sm{font-size:.85rem}
+.lnk{color:var(--ac);font-weight:600;padding:.2rem}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:1.25rem}
+.warn{background:#ffd84d;color:#1d1b2e;padding:.8rem 1rem;margin:1rem;border-radius:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem}
+.hero{background:var(--ac);color:var(--on);border-radius:26px;padding:1.5rem;display:grid;gap:.5rem}
+.hero strong{font-size:4.2rem;line-height:1;letter-spacing:-.04em}
+.hero .btn{margin-top:.5rem}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.seg{display:flex;flex:1 1 12rem;background:var(--soft);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:.45rem .5rem;border-radius:10px;font-size:.88rem;color:var(--mut)}
+.seg [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0002}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.row2 small,.col small{color:var(--mut)}
+.row2 b{display:block;font-size:1.8rem;letter-spacing:-.02em;line-height:1.3}
+.prog{flex:1;height:.5rem;background:var(--soft);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem;height:8rem}
+.col{display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;height:100%;text-align:center;font-size:.75rem}
+.bw{flex:1;display:flex;align-items:flex-end}
+.col i{display:block;width:100%;background:var(--soft);border-radius:7px 7px 3px 3px;min-height:4px}
+.col.t i{background:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.75rem;margin-bottom:1rem}
+.fcard{display:grid;gap:.2rem;justify-items:start;text-align:left;padding:1rem;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:transform .15s,border-color .15s}
+.fcard:hover{transform:translateY(-2px);border-color:hsl(var(--h) 60% 60%)}
+.ico{width:2.2rem;height:1.6rem;border-radius:5px 9px 7px 7px;background:hsl(var(--h) 70% 58%);margin:.3rem 0 .6rem;position:relative}
+.ico::before{content:"";position:absolute;left:0;top:-.28rem;width:1rem;height:.4rem;border-radius:4px 4px 0 0;background:inherit}
+.fcard small{color:var(--mut)}
+.pill{font-size:.75rem;background:var(--soft);color:var(--ac);border-radius:99px;padding:.05rem .6rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.chip{font-size:.85rem;border:1px solid var(--line);border-radius:99px;padding:.2rem .75rem;color:var(--mut);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.vi{display:grid;gap:.1rem;min-width:0;flex:1 1 12rem;overflow-wrap:anywhere}
+.vi span,.vi small,.empty{color:var(--mut)}
+.side{display:flex;align-items:center;gap:.2rem}
+.due{font-size:.8rem;color:var(--mut);margin-right:.3rem}
+.due.now{color:var(--ac);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:.3rem}
+.tag{font-size:.78rem;color:var(--ac);background:var(--soft);border-radius:99px;padding:0 .55rem}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(.8rem + env(safe-area-inset-bottom));display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;box-shadow:0 6px 24px #0002;z-index:5}
+.nav button{padding:.55rem 1.4rem;border-radius:99px;color:var(--mut);font-weight:600}
+.nav [aria-pressed=true]{background:var(--ac);color:var(--on)}
+dialog{width:min(28rem,calc(100% - 2rem));border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:1.25rem}
+dialog::backdrop{background:#0008}
+dialog label{display:grid;gap:.25rem;margin-bottom:.7rem;font-size:.9rem;color:var(--mut)}
+.act{display:flex;justify-content:flex-end;gap:.5rem}
+.err{color:var(--bad);margin:.25rem 0;min-height:1.3em}
+.ses{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto}
+.si{max-width:34rem;margin:0 auto;width:100%;min-height:100%;display:flex;flex-direction:column;gap:1rem;padding:calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:.75rem}
+.flip{perspective:1200px;flex:1;display:grid}
+.fc{position:relative;min-height:16rem;transition:transform .5s;transform-style:preserve-3d}
+.fc.on{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;align-content:center;justify-items:center;gap:.6rem;text-align:center;padding:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px #6246ea1f;overflow-wrap:anywhere}
+.fc .back{transform:rotateY(180deg)}
+.fc small{color:var(--mut)}
+.q{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.a{font-size:1.7rem;font-weight:700;color:var(--ac)}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.g{display:grid;gap:.1rem;padding:.7rem .2rem;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+.g small{color:var(--mut)}
+.g0{border-bottom:3px solid var(--bad)}.g1{border-bottom:3px solid #e8a317}.g2{border-bottom:3px solid var(--good)}.g3{border-bottom:3px solid var(--ac)}
+.af{display:flex;gap:.5rem}
+.fb{font-weight:700;margin-bottom:.5rem;overflow-wrap:anywhere}
+.yes{color:var(--good)}.no{color:var(--bad)}
+.ctl{display:grid;gap:.5rem}
+.fin{justify-content:center;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="warn" class="warn" role="alert" hidden></div>
+<main id="main"></main>
+<nav class="nav" aria-label="Hauptnavigation">
+  <button type="button" data-v="home">Heute</button>
+  <button type="button" data-v="folders">Bibliothek</button>
+</nav>
+<div id="ses" class="ses" tabindex="-1" hidden></div>
+
+<dialog id="vd"><form id="vf" novalidate>
+  <h2 id="vt" style="margin-top:0"></h2>
+  <label>Wort<input name="wort" autocomplete="off"></label>
+  <label>Übersetzungen, mit Semikolon trennen<input name="ue" autocomplete="off"></label>
+  <label>Ordner<select name="folder"></select></label>
+  <label>Tags, mit Komma trennen<input name="tags" autocomplete="off"></label>
+  <label>Beispielsatz<input name="bsp"></label>
+  <label>Notiz<textarea name="notiz" rows="2"></textarea></label>
+  <p class="err" id="ve" role="alert"></p>
+  <div class="act"><button type="button" class="ghost" data-x>Abbrechen</button><button class="btn">Speichern</button></div>
+</form></dialog>
+<dialog id="fd"><form id="ff" novalidate>
+  <h2 id="ft" style="margin-top:0"></h2>
+  <label>Name<input name="fname" autocomplete="off"></label>
+  <p class="err" id="fe" role="alert"></p>
+  <div class="act"><button type="button" class="ghost" data-x>Abbrechen</button><button class="btn">Speichern</button></div>
+</form></dialog>
+<dialog id="cd"><form method="dialog">
+  <p id="ct" style="margin-bottom:1rem"></p>
+  <div class="act"><button value="no" class="ghost" autofocus>Abbrechen</button><button value="yes" class="btn danger">Löschen</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+const CFG = { key: "vokabeltrainer.daten", ver: 2, goal: 20 };
+const $ = id => document.getElementById(id);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [n, v] of Object.entries(attrs)) {
+    if (n.startsWith("on")) e.addEventListener(n.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(n, v === true ? "" : v);
+  }
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+};
+const act = (label, cls, fn, ...k) =>
+  h("button", { type: "button", class: cls, onclick: e => { if (e.detail < 2) fn(); } }, label || null, ...k);
+const seg = (opts, cur, pick) => h("div", { class: "seg" },
+  opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(v === cur), onclick: () => pick(v) }, l)));
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (n, d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = s => s.normalize("NFC").trim().replace(/\s+/g, " ");
+const key = s => norm(s).toLocaleLowerCase("de");
+const hue = s => Math.abs([...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 360;
+
+const S = { folders: [], vocab: [], cur: null, tag: "", q: "", view: "home", mode: "karte", dir: "vor", ro: false, ses: null, edit: null };
+
+/* ===== Speicher (Schema 2, übernimmt Daten aus Version 6) ===== */
+const Store = {
+  load() {
+    let raw;
+    try { raw = localStorage.getItem(CFG.key); } catch (e) { return { st: "locked" }; }
+    if (raw === null) return { st: "new" };
+    try {
+      let d = JSON.parse(raw), mig = false;
+      if (d.schemaVersion > CFG.ver) return { st: "newer" };
+      if (d.schemaVersion === 1) {
+        try { localStorage.setItem(CFG.key + "_backup_v1", raw); } catch (e) {}
+        d = this.from1(d); mig = true;
+      }
+      if (d.schemaVersion !== 2 || !Array.isArray(d.vocab) || !Array.isArray(d.folders)) throw new Error("defekt");
+      return { st: "ok", d, mig };
+    } catch (e) { return { st: "bad" }; }
+  },
+  from1(d) {
+    const folders = [...new Set(d.vokabeln.map(v => v.liste))].map(name => ({ id: uid(), name, parent: null }));
+    const vocab = d.vokabeln.map(v => {
+      const learned = v.verlauf.length > 0;
+      return { id: v.id, wort: v.wort, uebersetzungen: v.uebersetzungen, beispiel: v.beispiel, notiz: v.notiz,
+        folder: folders.find(f => f.name === v.liste).id, tags: [], ease: 2.5,
+        reps: learned ? v.fach : 0, interval: learned ? [1, 2, 4, 8, 16][v.fach - 1] || 1 : 0,
+        due: v.naechsteWiederholung, verlauf: v.verlauf, erstellt: v.erstellt };
+    });
+    return { schemaVersion: 2, folders, vocab };
+  },
+  save() {
+    try { localStorage.setItem(CFG.key, JSON.stringify({ schemaVersion: 2, folders: S.folders, vocab: S.vocab })); return true; }
+    catch (e) { return false; }
+  }
+};
+function persist() { if (!S.ro && !Store.save()) warn("Speichern nicht möglich. Änderungen gehen beim Schließen verloren."); }
+function commit() { persist(); render(); }
+function warn(t) { $("warn").textContent = t; $("warn").hidden = false; }
+
+/* ===== Spaced Repetition (SM-2-Variante) ===== */
+/* Stufen: 0 Nochmal, 1 Schwer, 2 Gut, 3 Leicht */
+const SRS = {
+  rate(v, g, now = new Date()) {
+    let { ease, reps, interval } = v;
+    if (g === 0) { reps = 0; interval = 0; ease = Math.max(1.3, ease - .2); }
+    else {
+      reps++;
+      const base = reps === 1 ? 1 : reps === 2 ? 3 : Math.round(interval * ease);
+      interval = Math.max(1, Math.round(base * [0, .6, 1, 1.5][g]));
+      ease = Math.min(3, Math.max(1.3, ease + [0, -.15, 0, .15][g]));
+    }
+    return { ...v, ease, reps, interval, due: today(addDays(interval, now)),
+      verlauf: [...v.verlauf, { zeit: now.toISOString(), richtig: g > 0 }] };
+  },
+  label(v, g) { const i = this.rate(v, g).interval; return !i ? "heute" : i < 30 ? i + " T" : Math.round(i / 30) + " Mon"; }
+};
+
+/* ===== Ordner und Auswahl ===== */
+const kids = id => [id, ...S.folders.filter(f => f.parent === id).flatMap(f => kids(f.id))];
+const scope = (id, tag = "") => {
+  const ids = id ? new Set(kids(id)) : null;
+  return S.vocab.filter(v => (!ids || ids.has(v.folder)) && (!tag || v.tags.includes(tag)));
+};
+const due = l => l.filter(v => v.due <= today());
+const path = id => { const f = S.folders.find(x => x.id === id); return f ? (f.parent ? path(f.parent) + " › " : "") + f.name : ""; };
+
+/* ===== Ansichten ===== */
+function render() {
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.view)));
+  $("main").replaceChildren();
+  S.view === "home" ? home() : folders();
+}
+function go(id) { S.cur = id; S.tag = ""; S.q = ""; S.view = "folders"; render(); window.scrollTo(0, 0); }
+function fcard(f) {
+  const l = scope(f.id), d = due(l).length;
+  return h("button", { type: "button", class: "fcard", style: `--h:${hue(f.name)}`, onclick: () => go(f.id) },
+    h("span", { class: "ico" }), h("b", {}, f.name), h("small", {}, l.length + " Vokabeln"),
+    d ? h("span", { class: "pill" }, d + " fällig") : null);
+}
+
+function home() {
+  const d = due(S.vocab), log = S.vocab.flatMap(v => v.verlauf).map(e => today(new Date(e.zeit))), set = new Set(log);
+  const days = [...Array(7)].map((_, i) => {
+    const t = today(addDays(i - 6));
+    return { n: log.filter(x => x === t).length, w: new Date(t + "T12:00").toLocaleDateString("de", { weekday: "short" }) };
+  });
+  let streak = 0;
+  for (let i = set.has(today()) ? 0 : 1; set.has(today(addDays(-i))); i++) streak++;
+  const mx = Math.max(1, ...days.map(x => x.n)), got = days[6].n;
+  const go1 = Object.assign(act("Jetzt lernen", "btn light", () => startSes(S.vocab)), { disabled: !d.length });
+  $("main").append(
+    h("h1", {}, "Heute"),
+    h("section", { class: "hero" }, h("p", {}, "Fällige Karten"), h("strong", {}, String(d.length)),
+      h("p", {}, d.length ? "Diese Karten warten auf dich." : "Alles erledigt. Neue Vokabeln legst du in der Bibliothek an."), go1),
+    h("div", { class: "opts" },
+      seg([["karte", "Karteikarten"], ["tippen", "Eintippen"]], S.mode, v => { S.mode = v; render(); }),
+      seg([["vor", "Wort → Übersetzung"], ["rueck", "Übersetzung → Wort"]], S.dir, v => { S.dir = v; render(); })),
+    h("div", { class: "row2" },
+      h("div", { class: "card" }, h("small", {}, "Lernserie"), h("b", {}, streak === 1 ? "1 Tag" : streak + " Tage")),
+      h("div", { class: "card" }, h("small", {}, "Tagesziel"), h("b", {}, `${got} / ${CFG.goal}`),
+        h("div", { class: "prog" }, h("i", { style: `width:${Math.min(100, 100 * got / CFG.goal)}%` })))),
+    h("h2", {}, "Antworten der letzten 7 Tage"),
+    h("div", { class: "card chart" }, days.map((x, i) => h("div", { class: "col" + (i === 6 ? " t" : "") },
+      h("small", {}, String(x.n)), h("div", { class: "bw" }, h("i", { style: `height:${100 * x.n / mx}%` })), h("small", {}, x.w)))));
+  const open = S.folders.filter(f => !f.parent && due(scope(f.id)).length);
+  if (open.length) $("main").append(h("h2", {}, "Fällig in deinen Ordnern"), h("div", { class: "grid" }, open.map(fcard)));
+}
+
+function folders() {
+  const cur = S.cur, trail = [];
+  for (let f = S.folders.find(x => x.id === cur); f; f = S.folders.find(x => x.id === f.parent)) trail.unshift(f);
+  const here = trail[trail.length - 1], sub = S.folders.filter(f => f.parent === cur).sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const lst = scope(cur, S.tag), tags = [...new Set(scope(cur).flatMap(v => v.tags))].sort(), d = due(lst).length;
+  const learn = Object.assign(act(d ? `Lernen, ${d} fällig` : "Alle üben", "btn", () => startSes(lst, true)), { disabled: !lst.length });
+  $("main").append(
+    h("nav", { class: "crumbs", "aria-label": "Pfad" }, act("Bibliothek", "lnk", () => go(null)),
+      trail.flatMap(f => ["›", act(f.name, "lnk", () => go(f.id))])),
+    h("h1", {}, here ? here.name : "Bibliothek"),
+    h("div", { class: "bar" }, learn, act("+ Ordner", "ghost", () => openFolder(null)), act("+ Vokabel", "ghost", () => openVocab(null)),
+      here ? act("Umbenennen", "ghost sm", () => openFolder(here)) : null, here ? act("Löschen", "ghost sm", delFolder) : null),
+    sub.length ? h("div", { class: "grid" }, sub.map(fcard)) : null,
+    tags.length ? h("div", { class: "chips" }, tags.map(t => h("button", { type: "button", class: "chip", "aria-pressed": String(S.tag === t),
+      onclick: () => { S.tag = S.tag === t ? "" : t; render(); } }, "#" + t))) : null,
+    S.vocab.length ? h("input", { type: "search", placeholder: "Vokabeln suchen", "aria-label": "Vokabeln suchen", value: S.q,
+      oninput: e => { S.q = e.target.value; drawList(); } }) : null,
+    h("div", { id: "vl" }));
+  drawList();
+}
+
+function drawList() {
+  const cur = S.cur, filt = S.q || S.tag, k = key(S.q), box = $("vl");
+  const pool = scope(cur, S.tag).filter(v => (filt || v.folder === cur) &&
+    (!k || [v.wort, ...v.uebersetzungen, ...v.tags, v.beispiel, v.notiz].some(t => key(t).includes(k))));
+  box.replaceChildren();
+  if (!pool.length) {
+    const msg = filt ? "Keine Treffer. Ändere die Suche oder den Tag."
+      : !S.folders.length ? "Noch keine Ordner. Lege einen an, zum Beispiel „Englisch“."
+      : cur && !S.folders.some(f => f.parent === cur) ? "Dieser Ordner ist leer. Füge deine erste Vokabel hinzu." : "";
+    if (msg) box.append(h("p", { class: "empty" }, msg));
+    return;
+  }
+  const ul = h("ul");
+  pool.forEach(v => {
+    const isDue = v.due <= today(), days = Math.max(1, Math.round((new Date(v.due) - new Date(today())) / 864e5));
+    ul.append(h("li", {},
+      h("div", { class: "vi" }, h("b", {}, v.wort), h("span", {}, v.uebersetzungen.join(", ")),
+        v.tags.length ? h("div", { class: "tags" }, v.tags.map(t => h("span", { class: "tag" }, "#" + t))) : null,
+        filt ? h("small", {}, path(v.folder)) : null),
+      h("div", { class: "side" }, h("span", { class: "due" + (isDue ? " now" : "") }, isDue ? "fällig" : "in " + days + " T"),
+        act("Bearbeiten", "ghost sm", () => openVocab(v)),
+        act("Löschen", "ghost sm", () => ask(`„${v.wort}“ wirklich löschen?`, () => { S.vocab = S.vocab.filter(x => x.id !== v.id); commit(); })))));
+  });
+  box.append(ul);
+}
+
+/* ===== Dialoge ===== */
+$("main"); document.querySelectorAll("[data-x]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+function ask(text, yes) {
+  const d = $("cd"); $("ct").textContent = text; d.returnValue = "";
+  d.onclose = () => { if (d.returnValue === "yes") yes(); };
+  d.showModal();
+}
+function openFolder(f) {
+  S.edit = f ? f.id : null; $("ff").reset();
+  $("ff").elements.fname.value = f ? f.name : ""; $("fe").textContent = "";
+  $("ft").textContent = f ? "Ordner umbenennen" : (S.cur ? "Neuer Unterordner" : "Neuer Ordner");
+  $("fd").showModal();
+}
+$("ff").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = norm(e.target.elements.fname.value), self = S.folders.find(f => f.id === S.edit), parent = self ? self.parent : S.cur;
+  if (!name) { $("fe").textContent = "Bitte gib einen Namen ein."; return; }
+  if (S.folders.some(f => f.id !== S.edit && f.parent === parent && key(f.name) === key(name))) { $("fe").textContent = "Diesen Ordner gibt es hier schon."; return; }
+  S.folders = self ? S.folders.map(f => f.id === S.edit ? { ...f, name } : f) : [...S.folders, { id: uid(), name, parent }];
+  commit(); $("fd").close();
+});
+function delFolder() {
+  const ids = kids(S.cur), f = S.folders.find(x => x.id === S.cur), n = S.vocab.filter(v => ids.includes(v.folder)).length;
+  ask(`Ordner „${f.name}“ mit ${ids.length - 1} Unterordnern und ${n} Vokabeln löschen?`, () => {
+    S.folders = S.folders.filter(x => !ids.includes(x.id)); S.vocab = S.vocab.filter(v => !ids.includes(v.folder));
+    S.cur = f.parent; commit();
+  });
+}
+function openVocab(v) {
+  if (!S.folders.length) S.folders.push({ id: uid(), name: "Allgemein", parent: null });
+  S.edit = v ? v.id : null;
+  const fm = $("vf"), e = fm.elements; fm.reset();
+  e.folder.replaceChildren(...[...S.folders].sort((a, b) => path(a.id).localeCompare(path(b.id), "de")).map(f => new Option(path(f.id), f.id)));
+  e.folder.value = v ? v.folder : (S.cur || S.folders[0].id);
+  if (v) { e.wort.value = v.wort; e.ue.value = v.uebersetzungen.join("; "); e.tags.value = v.tags.join(", "); e.bsp.value = v.beispiel; e.notiz.value = v.notiz; }
+  $("ve").textContent = ""; $("vt").textContent = v ? "Vokabel bearbeiten" : "Neue Vokabel";
+  $("vd").showModal();
+}
+$("vf").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target.elements, wort = norm(f.wort.value), folder = f.folder.value;
+  const ue = [...new Map(f.ue.value.split(";").map(norm).filter(Boolean).map(u => [key(u), u])).values()];
+  const tags = [...new Set(f.tags.value.split(",").map(t => norm(t).toLowerCase()).filter(Boolean))];
+  const err = !wort ? "Bitte gib ein Wort ein." : !ue.length ? "Bitte gib mindestens eine Übersetzung ein."
+    : S.vocab.some(v => v.id !== S.edit && v.folder === folder && key(v.wort) === key(wort)) ? `„${wort}“ gibt es in diesem Ordner schon.` : "";
+  if (err) { $("ve").textContent = err; return; }
+  const fields = { wort, uebersetzungen: ue, tags, folder, beispiel: f.bsp.value.trim(), notiz: f.notiz.value.trim() };
+  S.vocab = S.edit ? S.vocab.map(v => v.id === S.edit ? { ...v, ...fields } : v)
+    : [...S.vocab, { id: uid(), ...fields, ease: 2.5, reps: 0, interval: 0, due: today(), verlauf: [], erstellt: new Date().toISOString() }];
+  commit(); $("vd").close();
+});
+
+/* ===== Lernsitzung ===== */
+const cur = () => S.vocab.find(v => v.id === S.ses.q[0]);
+function startSes(list, force) {
+  if (S.ro) return;
+  let l = due(list); if (!l.length && force) l = list; if (!l.length) return;
+  S.ses = { q: l.map(v => v.id).sort(() => Math.random() - .5), n: l.length, done: 0, open: false, res: null };
+  $("ses").hidden = false; drawSes(); $("ses").focus();
+}
+function closeSes() { S.ses = null; $("ses").hidden = true; render(); }
+function drawSes() {
+  const s = S.ses, box = $("ses");
+  if (!s.q.length) {
+    box.replaceChildren(h("div", { class: "si fin" }, h("h1", {}, "Geschafft"),
+      h("p", {}, `${s.n} Karten gelernt. Die nächsten Wiederholungen sind eingeplant.`), act("Fertig", "btn big", closeSes)));
+    return;
+  }
+  const v = cur(); if (!v) { s.q.shift(); return drawSes(); }
+  const fw = S.dir === "vor", tr = v.uebersetzungen.join(", "), q = fw ? v.wort : tr, a = fw ? tr : v.wort;
+  s.card = h("div", { class: "fc" + (s.open ? " on" : "") }, h("div", {}, h("p", { class: "q" }, q)),
+    h("div", { class: "back" }, h("small", {}, q), h("p", { class: "a" }, a), v.beispiel ? h("small", {}, v.beispiel) : null));
+  s.ctl = h("div", { class: "ctl" });
+  box.replaceChildren(h("div", { class: "si" },
+    h("div", { class: "top" }, act("Schließen", "ghost", closeSes),
+      h("div", { class: "prog" }, h("i", { style: `width:${100 * s.done / s.n}%` })), h("span", {}, `${s.done}/${s.n}`)),
+    h("div", { class: "flip" }, s.card), s.ctl));
+  drawCtl();
+}
+function drawCtl() {
+  const s = S.ses, v = cur(), c = s.ctl; c.replaceChildren();
+  if (!s.open) {
+    if (S.mode === "karte") c.append(act("Umdrehen", "btn big", flip));
+    else {
+      const i = h("input", { autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Deine Antwort", placeholder: "Antwort eintippen" });
+      c.append(h("form", { class: "af", onsubmit: e => { e.preventDefault(); if (i.value.trim()) check(i.value); } }, i, h("button", { class: "btn" }, "Prüfen")));
+      setTimeout(() => i.focus(), 0);
+    }
+  } else if (S.mode === "karte") {
+    c.append(h("div", { class: "grades" }, [["Nochmal", 0], ["Schwer", 1], ["Gut", 2], ["Leicht", 3]]
+      .map(([l, g]) => act("", "g g" + g, () => grade(g), h("b", {}, l), h("small", {}, SRS.label(v, g))))));
+  } else {
+    const r = s.res, next = act("Weiter", "btn big", () => grade(r.ok ? 2 : 0));
+    c.append(h("p", { class: "fb " + (r.ok ? "yes" : "no") }, r.ok ? "Richtig" : "Nicht richtig. Deine Antwort: " + r.inp), next);
+    if (!r.ok) c.append(act("Ich hatte doch recht", "ghost", () => { r.ok = true; drawCtl(); }));
+    setTimeout(() => next.focus(), 0);
+  }
+}
+function flip() { const s = S.ses; s.open = true; s.card.classList.add("on"); drawCtl(); }
+function check(inp) {
+  const v = cur(), fw = S.dir === "vor", acc = fw ? [...v.uebersetzungen, v.uebersetzungen.join(", ")] : [v.wort];
+  S.ses.res = { ok: acc.some(a => key(a) === key(inp)), inp }; flip();
+}
+function grade(g) {
+  const s = S.ses, v = cur(); if (!v) return;
+  const nv = SRS.rate(v, g); S.vocab = S.vocab.map(x => x.id === v.id ? nv : x); persist();
+  s.q.shift(); s.open = false; s.res = null;
+  if (g === 0) s.q.push(v.id); else s.done++;
+  drawSes();
+}
+document.addEventListener("keydown", e => {
+  const s = S.ses; if (!s || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape") { closeSes(); return; }
+  if (!s.q.length || e.target.matches("input") || S.mode !== "karte") return;
+  if (e.key === " " && !e.target.matches("button") && !s.open) { e.preventDefault(); flip(); }
+  else if (s.open && ["1", "2", "3", "4"].includes(e.key)) grade(Number(e.key) - 1);
+});
+
+/* ===== Start ===== */
+function seed() {
+  const root = { id: uid(), name: "Englisch", parent: null }, sub = {}; S.folders = [root];
+  [["house", "Haus", "Zuhause", "My house is small.", "nomen"], ["window", "Fenster", "Zuhause", "Please open the window.", "nomen"],
+   ["kitchen", "Küche", "Zuhause", "She is in the kitchen.", "nomen"], ["tree", "Baum", "Natur", "The tree is very old.", "nomen"],
+   ["river", "Fluss", "Natur", "We swim in the river.", "nomen"], ["mountain", "Berg", "Natur", "The mountain is high.", "nomen"],
+   ["to learn", "lernen", "Verben", "I want to learn English.", "verb"], ["to write", "schreiben", "Verben", "Please write your name.", "verb"],
+   ["to speak", "sprechen;reden", "Verben", "Do you speak German?", "verb"]
+  ].forEach(([w, u, f, b, t]) => {
+    if (!sub[f]) { sub[f] = { id: uid(), name: f, parent: root.id }; S.folders.push(sub[f]); }
+    S.vocab.push({ id: uid(), wort: w, uebersetzungen: u.split(";"), folder: sub[f].id, tags: [t], beispiel: b, notiz: "",
+      ease: 2.5, reps: 0, interval: 0, due: today(), verlauf: [], erstellt: new Date().toISOString() });
+  });
+}
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { S.view = b.dataset.v; render(); window.scrollTo(0, 0); }));
+(function init() {
+  const r = Store.load();
+  if (r.st === "ok") { S.folders = r.d.folders; S.vocab = r.d.vocab; if (r.mig) persist(); }
+  else if (r.st === "new") { seed(); persist(); }
+  else {
+    S.ro = true;
+    warn({ locked: "Der Browser erlaubt keinen Zugriff auf den Speicher.",
+      newer: "Die Daten stammen aus einer neueren Version. Sie wurden nicht verändert.",
+      bad: "Die gespeicherten Daten sind beschädigt. Sie wurden nicht verändert." }[r.st]);
+  }
+  render();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !S.ses) render(); });
+})();
+</script>
+</body>
+</html>
